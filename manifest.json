@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reading Ruler",
-  "version": "5.2.2",
+  "version": "5.3.0",
   "description": "A digital reading guide overlay — tinted sheet with a focus line, controlled by arrow keys.",
   "short_description": "Digital reading ruler for the web — tinted overlay with a focus strip, line-by-line navigation, font controls, and dyslexia-friendly fonts.",
   "permissions": ["storage"],
