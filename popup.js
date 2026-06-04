@@ -67,8 +67,13 @@ chrome.storage.sync.get([
   'stripTintEnabled','stripTintColor','stripTintOpacity',
   'fontOverride','letterSpacing','lineHeightOverride','mouseMode',
   'shadingEnabled','shadeColor','shadeOpacity',
-  'nativeLineHeight','columnWidth',
+  'nativeLineHeight','columnWidth','popupTheme',
 ], (data) => {
+  // Apply saved theme before anything else renders
+  if (data.popupTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    $('theme-btn').textContent = '🌙';
+  }
   if (data.active) {
     setToggleUI(true);
     // Query live strip height — it may have been auto-detected on this page
@@ -435,3 +440,17 @@ if (shortcutsLink) {
     chrome.tabs.create({ url });
   });
 }
+
+// ─── Popup theme (light / dark) ───────────────────────────────────────────────
+$('theme-btn').addEventListener('click', () => {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const next = isLight ? 'dark' : 'light';
+  if (next === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    $('theme-btn').textContent = '🌙';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    $('theme-btn').textContent = '☀';
+  }
+  chrome.storage.sync.set({ popupTheme: next });
+});

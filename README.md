@@ -2,6 +2,7 @@
 
 A digital version of the physical translucent reading guide — a tinted overlay with a clear focus strip and underline that helps you track lines of text while reading. Navigates line-by-line through actual rendered text, including wrapped lines within paragraphs.
 
+Vibe coded with Claude Sonnet 4.5-6
 ---
 
 ## Installation (Edge / Chrome / Brave)
