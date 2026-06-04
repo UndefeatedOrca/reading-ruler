@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reading Guide</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #181c27;
+      --border: #252a38;
+      --accent: #3b82f6;
+      --accent-dim: rgba(59,130,246,0.15);
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+
+    body {
+      width: 288px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px 11px; border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-icon { width: 28px; height: 20px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+    .logo-icon span { display: block; height: 3px; border-radius: 2px; background: var(--muted); }
+    .logo-icon span.focus { background: var(--accent); }
+    .logo-text { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* ── Main toggle ── */
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle-label { font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+    .toggle { position: relative; width: 36px; height: 20px; cursor: pointer; }
+    .toggle input { display: none; }
+    .toggle-track { position: absolute; inset: 0; border-radius: 10px; background: var(--border); border: 1px solid var(--border); transition: background 0.2s; }
+    .toggle input:checked ~ .toggle-track { background: var(--accent); border-color: var(--accent); }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(16px); }
+
+    /* ── Pick button ── */
+    .pick-btn {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; padding: 8px 0; border-radius: 7px;
+      background: var(--accent-dim); border: 1px solid rgba(59,130,246,0.3);
+      color: #93c5fd; font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s; margin: 10px 0 4px;
+    }
+    .pick-btn:hover { background: rgba(59,130,246,0.22); border-color: rgba(59,130,246,0.5); }
+
+    /* ── Collapsible section ── */
+    .section {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 16px; cursor: pointer; -webkit-user-select: none; user-select: none;
+      transition: background 0.1s;
+    }
+    .section-header:hover { background: rgba(255,255,255,0.02); }
+
+    .section-title {
+      font-size: 10px; font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+    }
+
+    .section-chevron {
+      color: var(--muted); transition: transform 0.2s; font-size: 10px; line-height: 1;
+    }
+    .section.open .section-chevron { transform: rotate(180deg); }
+
+    .section-body {
+      display: none; padding: 4px 16px 12px; flex-direction: column; gap: 8px;
+    }
+    .section.open .section-body { display: flex; }
+
+    /* ── Setting rows ── */
+    #mouse-mode-controls { display: flex; flex-direction: column; gap: 8px; }
+    #mouse-mode-controls.disabled { opacity: 0.35; pointer-events: none; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; }
+    .setting-label { color: var(--muted); font-size: 11px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.03em; display: flex; align-items: center; gap: 4px; }
+    .setting-value { font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--text); min-width: 36px; text-align: right; }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 96px; height: 3px;
+      border-radius: 2px; background: var(--border); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,0.25); transition: box-shadow 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 4px rgba(59,130,246,0.25); }
+
+    /* ── Sub-divider within sections ── */
+    .sub-divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+    /* ── Segmented control ── */
+    .seg-control {
+      display: flex; border-radius: 6px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .seg-control input { display: none; }
+    .seg-control label {
+      flex: 1; padding: 5px 0; text-align: center;
+      font-size: 10px; font-family: 'IBM Plex Mono', monospace;
+      color: var(--muted); cursor: pointer; letter-spacing: 0.02em;
+      transition: background 0.15s, color 0.15s;
+      border-right: 1px solid var(--border);
+    }
+    .seg-control label:last-of-type { border-right: none; }
+    .seg-control input:checked + label { background: var(--accent-dim); color: #93c5fd; }
+
+    /* ── Font picker ── */
+    .font-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+    }
+    .font-grid input { display: none; }
+    .font-option {
+      padding: 6px 4px; border-radius: 6px; text-align: center;
+      font-size: 11px; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .font-grid input:checked + .font-option {
+      border-color: var(--accent); color: #93c5fd; background: var(--accent-dim);
+    }
+    /* Preview each font in its own face */
+    .font-option[data-font="atkinson"]     { font-family: 'Atkinson Hyperlegible', sans-serif; }
+    .font-option[data-font="opendyslexic"] { font-family: 'OpenDyslexic', cursive; }
+    .font-option[data-font="lexend"]      { font-family: "Lexend", sans-serif; }
+    .font-option[data-font="comic-sans"]   { font-family: 'Comic Sans MS', cursive; }
+    .font-option[data-font="verdana"]      { font-family: Verdana, sans-serif; }
+
+    /* ── Color section ── */
+    .color-row { display: flex; align-items: center; justify-content: space-between; }
+    input[type="color"] {
+      -webkit-appearance: none; appearance: none; width: 26px; height: 20px;
+      border: 1px solid var(--border); border-radius: 4px;
+      background: none; cursor: pointer; padding: 1px;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }
+    input[type="color"]:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ── Link toggle ── */
+    .link-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 2px 0; }
+    .link-label { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-family: 'IBM Plex Mono', monospace; cursor: pointer; }
+    .link-label.linked { color: #93c5fd; }
+    .mini-toggle { position: relative; width: 28px; height: 16px; cursor: pointer; }
+    .mini-toggle input { display: none; }
+    .mini-toggle-track { position: absolute; inset: 0; border-radius: 8px; background: var(--border); transition: background 0.2s; }
+    .mini-toggle input:checked ~ .mini-toggle-track { background: var(--accent); }
+    .mini-toggle-thumb { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: white; transition: transform 0.2s; }
+    .mini-toggle input:checked ~ .mini-toggle-thumb { transform: translateX(12px); }
+
+    /* ── Auto badge ── */
+    .auto-badge {
+      font-size: 9px; font-family: 'IBM Plex Mono', monospace;
+      color: #22c55e; background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.25); border-radius: 4px;
+      padding: 1px 5px; letter-spacing: 0.04em; opacity: 0; transition: opacity 0.3s;
+    }
+    .auto-badge.visible { opacity: 1; }
+
+    /* ── Shading controls ── */
+    #shading-controls { display: flex; flex-direction: column; gap: 0; }
+    #shading-controls.disabled { opacity: 0.35; pointer-events: none; }
+    #strip-tint-controls { display: flex; flex-direction: column; gap: 0; }
+    #strip-tint-controls.disabled { opacity: 0.35; pointer-events: none; }
+
+    #sensor-side-row.disabled { opacity: 0.35; pointer-events: none; }
+
+    /* ── Subsection (collapsed sub-group within a section) ── */
+    .subsection-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 0; cursor: pointer; -webkit-user-select: none; user-select: none;
+    }
+    .subsection-chevron {
+      color: var(--muted); font-size: 9px; transition: transform 0.2s; line-height: 1;
+    }
+    .subsection.open .subsection-chevron { transform: rotate(90deg); }
+    .subsection-body { display: none; padding-left: 4px; }
+    .subsection.open .subsection-body { display: block; }
+
+    /* ── Reset button ── */
+    button#strip-height-reset,
+    button#mouse-strip-height-reset {
+      background: none; border: 1px solid var(--border); border-radius: 4px;
+      color: var(--muted); font-size: 11px; cursor: pointer; padding: 1px 5px;
+      line-height: 1.4; transition: color 0.15s, border-color 0.15s;
+    }
+    button#strip-height-reset:hover,
+    button#mouse-strip-height-reset:hover { color: var(--text); border-color: var(--muted); }
+
+    /* ── Hint bar ── */
+    .hint a {
+      color: inherit;
+      opacity: 0.7;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .hint a:hover { opacity: 1; }
+    .hint {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 0 9px; color: var(--muted); font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace; border-top: 1px solid var(--border);
+    }
+    kbd {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 1px 5px; border-radius: 4px; background: var(--surface);
+      border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--text); min-width: 20px;
+    }
+
+    /* top padding area */
+    .body-top { padding: 0 16px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon"><span></span><span class="focus"></span><span></span></div>
+    <span class="logo-text">Reading Guide</span>
+  </div>
+  <div class="toggle-wrap">
+    <span class="toggle-label" id="toggle-label">OFF</span>
+    <label class="toggle">
+      <input type="checkbox" id="main-toggle" aria-label="Toggle reading guide" />
+      <div class="toggle-track"></div><div class="toggle-thumb"></div>
+    </label>
+  </div>
+</div>
+
+<div class="body-top">
+  <button class="pick-btn" id="pick-btn">
+    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+    </svg>
+    Click to place reading line
+  </button>
+</div>
+
+<!-- ═══ SECTION: OVERLAY ═══ -->
+<div class="section open" id="sec-overlay">
+  <div class="section-header">
+    <span class="section-title">Overlay</span>
+    <span class="section-chevron">▼</span>
+  </div>
+  <div class="section-body">
+
+    <div class="setting-row">
+      <span class="setting-label">TINT OPACITY</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="opacity" aria-label="Tint opacity" min="0" max="100" step="1" value="37" />
+        <span class="setting-value" id="opacity-val">13%</span>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">
+        STRIP HEIGHT
+        <span class="auto-badge" id="auto-badge">AUTO</span>
+      </span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="strip-height" aria-label="Strip height" min="16" max="80" step="2" value="40" />
+        <span class="setting-value" id="strip-height-val">40px</span>
+        <button id="strip-height-reset" title="Reset to auto-detected height">↺</button>
+      </div>
+    </div>
+
+    <div class="sub-divider"></div>
+
+    <div class="color-row">
+      <span class="setting-label">TINT COLOR</span>
+      <input type="color" id="tint-color" aria-label="Tint colour" value="#1e64c8" />
+    </div>
+
+    <div class="link-toggle-row">
+      <label class="link-label" id="link-label" for="link-toggle">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        LINK UNDERLINE TO TINT
+      </label>
+      <label class="mini-toggle">
+        <input type="checkbox" id="link-toggle" aria-label="Link underline to tint colour" checked />
+        <div class="mini-toggle-track"></div><div class="mini-toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div class="color-row" id="underline-row">
+      <span class="setting-label">UNDERLINE COLOR</span>
+      <input type="color" id="line-color" aria-label="Underline colour" value="#1a4fa0" disabled />
+    </div>
+
+    <div class="sub-divider"></div>
+
+    <!-- Focus strip tint — collapsed by default, niche setting -->
+    <div class="subsection" id="subsec-strip-tint">
+      <div class="subsection-header">
+        <span class="setting-label">FOCUS STRIP TINT</span>
+        <span class="subsection-chevron">▶</span>
+      </div>
+      <div class="subsection-body">
+        <div class="setting-row" style="align-items:center;margin-top:4px">
+          <span class="setting-label">ENABLE</span>
+          <label class="mini-toggle">
+            <input type="checkbox" id="strip-tint-toggle" aria-label="Enable focus strip tint" />
+            <div class="mini-toggle-track"></div><div class="mini-toggle-thumb"></div>
+          </label>
+        </div>
+        <div id="strip-tint-controls">
+          <div class="color-row" style="margin-top:6px">
+            <span class="setting-label">STRIP COLOR</span>
+            <input type="color" id="strip-tint-color" aria-label="Strip tint colour" value="#ffc800" />
+          </div>
+          <div class="setting-row" style="margin-top:6px">
+            <span class="setting-label">STRIP OPACITY</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input type="range" id="strip-tint-opacity" aria-label="Strip tint opacity" min="1" max="100" step="1" value="40" />
+              <span class="setting-value" id="strip-tint-opacity-val">15%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-divider"></div>
+
+    <div class="setting-row" style="align-items:center">
+      <span class="setting-label">SCROLL MODE</span>
+      <div class="seg-control">
+        <input type="radio" name="scroll-mode" id="mode-center" aria-label="Center scroll mode" value="center" checked />
+        <label for="mode-center">CENTER</label>
+        <input type="radio" name="scroll-mode" id="mode-fixed" aria-label="Fixed line scroll mode" value="fixed" />
+        <label for="mode-fixed">FIXED LINE</label>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ SECTION: MOUSE MODE ═══ -->
+<div class="section" id="sec-mouse">
+  <div class="section-header">
+    <span class="section-title">Mouse Mode</span>
+    <span class="section-chevron">▼</span>
+  </div>
+  <div class="section-body">
+
+    <div class="setting-row" style="align-items:center">
+      <span class="setting-label">MOUSE FOLLOW</span>
+      <label class="mini-toggle">
+        <input type="checkbox" id="mouse-mode-toggle" aria-label="Enable mouse follow mode" />
+        <div class="mini-toggle-track"></div><div class="mini-toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div id="mouse-mode-controls">
+      <div class="setting-row">
+        <span class="setting-label">STRIP HEIGHT</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" id="mouse-strip-height" aria-label="Mouse mode strip height" min="16" max="80" step="2" value="40" />
+          <span class="setting-value" id="mouse-strip-height-val">40px</span>
+          <button id="mouse-strip-height-reset" title="Reset to auto-detected height">↺</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">NUDGE STEP</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" id="step" aria-label="Mouse nudge distance" min="4" max="120" step="1" value="28" />
+          <span class="setting-value" id="step-val">28px</span>
+        </div>
+      </div>
+
+      <div class="sub-divider"></div>
+
+      <div class="setting-row" style="align-items:center">
+        <span class="setting-label">SCROLL SENSOR</span>
+        <label class="mini-toggle">
+          <input type="checkbox" id="sensor-toggle" aria-label="Enable scroll sensor strip" />
+          <div class="mini-toggle-track"></div><div class="mini-toggle-thumb"></div>
+        </label>
+      </div>
+
+      <div class="setting-row" style="align-items:center" id="sensor-side-row">
+        <span class="setting-label">SENSOR SIDE</span>
+        <div class="seg-control">
+          <input type="radio" name="sensor-side" id="sensor-left" value="left" checked aria-label="Sensor on left" />
+          <label for="sensor-left">LEFT</label>
+          <input type="radio" name="sensor-side" id="sensor-right" value="right" aria-label="Sensor on right" />
+          <label for="sensor-right">RIGHT</label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ SECTION: TYPOGRAPHY ═══ -->
+<div class="section" id="sec-typo">
+  <div class="section-header">
+    <span class="section-title">Typography</span>
+    <span class="section-chevron">▼</span>
+  </div>
+  <div class="section-body">
+
+    <!-- Font picker -->
+    <div class="setting-label" style="margin-bottom:4px">FONT OVERRIDE</div>
+    <div class="font-grid">
+      <input type="radio" name="font" id="font-off" aria-label="No font override" value="off" checked />
+      <label for="font-off" class="font-option">Off</label>
+
+      <input type="radio" name="font" id="font-atkinson" aria-label="Atkinson Hyperlegible font" value="atkinson" />
+      <label for="font-atkinson" class="font-option" data-font="atkinson">Atkinson</label>
+
+      <input type="radio" name="font" id="font-opendyslexic" aria-label="OpenDyslexic font" value="opendyslexic" />
+      <label for="font-opendyslexic" class="font-option" data-font="opendyslexic">Dyslexic</label>
+
+      <input type="radio" name="font" id="font-lexend" aria-label="Lexend font" value="lexend" />
+      <label for="font-lexend" class="font-option" data-font="lexend">Lexend</label>
+
+      <input type="radio" name="font" id="font-comic" aria-label="Comic Sans font" value="comic-sans" />
+      <label for="font-comic" class="font-option" data-font="comic-sans">Comic</label>
+
+      <input type="radio" name="font" id="font-verdana" aria-label="Verdana font" value="verdana" />
+      <label for="font-verdana" class="font-option" data-font="verdana">Verdana</label>
+    </div>
+
+    <div class="sub-divider"></div>
+
+    <div class="setting-row">
+      <span class="setting-label">LETTER SPACING</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="letter-spacing" aria-label="Letter spacing" min="0" max="20" step="1" value="0" />
+        <span class="setting-value" id="letter-spacing-val">off</span>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">LINE HEIGHT</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="line-height-override" aria-label="Line height" min="0" max="10" step="1" value="0" />
+        <span class="setting-value" id="line-height-val">off</span>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">COLUMN WIDTH</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="column-width" aria-label="Column width" min="0" max="9" step="1" value="0" />
+        <span class="setting-value" id="column-width-val">off</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══ SECTION: SHADING ═══ -->
+<div class="section" id="sec-shading">
+  <div class="section-header">
+    <span class="section-title">Paragraph Shading</span>
+    <span class="section-chevron">▼</span>
+  </div>
+  <div class="section-body">
+
+    <div class="setting-row" style="align-items:center">
+      <span class="setting-label">ALTERNATING SHADE</span>
+      <label class="mini-toggle">
+        <input type="checkbox" id="shading-toggle" aria-label="Enable alternating paragraph shading" />
+        <div class="mini-toggle-track"></div><div class="mini-toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div id="shading-controls">
+      <div class="color-row" style="margin-top:4px">
+        <span class="setting-label">SHADE COLOR</span>
+        <input type="color" id="shade-color" aria-label="Shade colour" value="#1e64c8" />
+      </div>
+
+      <div class="setting-row" style="margin-top:6px">
+        <span class="setting-label">OPACITY</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" id="shade-opacity" aria-label="Shade opacity" min="1" max="20" step="1" value="6" />
+          <span class="setting-value" id="shade-opacity-val">6%</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ HINT ═══ -->
+<div class="hint">
+  <kbd>Alt</kbd><kbd>R</kbd> place · <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Esc</kbd> off · <a href="#" id="shortcuts-link">remap</a>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
