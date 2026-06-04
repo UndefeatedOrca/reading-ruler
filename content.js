@@ -88,13 +88,13 @@
     const faceBlocks = {
       atkinson: `
         @font-face { font-family: '__RG_Atkinson'; font-weight: 400; font-style: normal;
-          src: url('${base}AtkinsonHyperlegible-Regular.ttf') format('truetype'); }
+          src: url('${base}AtkinsonHyperlegibleNext-Regular.otf') format('opentype'); }
         @font-face { font-family: '__RG_Atkinson'; font-weight: 700; font-style: normal;
-          src: url('${base}AtkinsonHyperlegible-Bold.ttf') format('truetype'); }
+          src: url('${base}AtkinsonHyperlegibleNext-Bold.otf') format('opentype'); }
         @font-face { font-family: '__RG_Atkinson'; font-weight: 400; font-style: italic;
-          src: url('${base}AtkinsonHyperlegible-Italic.ttf') format('truetype'); }
+          src: url('${base}AtkinsonHyperlegibleNext-RegularItalic.otf') format('opentype'); }
         @font-face { font-family: '__RG_Atkinson'; font-weight: 700; font-style: italic;
-          src: url('${base}AtkinsonHyperlegible-BoldItalic.ttf') format('truetype'); }`,
+          src: url('${base}AtkinsonHyperlegibleNext-BoldItalic.otf') format('opentype'); }`,
       opendyslexic: `
         @font-face { font-family: '__RG_OpenDyslexic'; font-weight: 400; font-style: normal;
           src: url('${base}OpenDyslexic-Regular.otf') format('opentype'); }
